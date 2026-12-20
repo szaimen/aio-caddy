@@ -448,7 +448,9 @@ echo "$CADDYFILE" > /Caddyfile
 # in the file) because subdomain blocks like bw.$NC_DOMAIN are appended lazily
 # as their backend service appears. Otherwise a block added after the first run
 # would keep disable_http_challenge and never get a certificate.
-if [ -n "$DESEC_TOKEN" ] && grep -q "disable_http_challenge" /Caddyfile; then
+# Not [ -n "$DESEC_TOKEN" ]: set -x would log the expanded token. ${VAR:+word} expands
+# to "word" if VAR is non-empty (else empty), so the log only shows "desec_token_is_set".
+if [ -n "${DESEC_TOKEN:+desec_token_is_set}" ] && grep -q "disable_http_challenge" /Caddyfile; then
     if CADDYFILE_DNS="$(awk '/disable_http_challenge/ { print "            dns desec {"; print "                token {env.DESEC_TOKEN}"; print "            }"; next } { print }' /Caddyfile)"; then
         echo "$CADDYFILE_DNS" > /Caddyfile
     else
