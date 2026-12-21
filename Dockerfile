@@ -1,11 +1,7 @@
 FROM caddy:2.11.9-builder-alpine AS builder
 
 ENV CADDY_MAXMIND_VERSION=v1.0.3
-# v0.1.3 is the latest tag, but its quic matcher is broken after the hybrid
-# refactor (mholt/caddy-l4#499). PR #485 (layer4 as packet conn wrapper for
-# UDP, so STUN/TURN and HTTP/3 can share udp/443) is merged on master but
-# not tagged yet, so pin the master pseudo-version until v0.1.4+ is released.
-ENV CADDY_L4_VERSION=v0.1.4-0.20261203100202-83261eddca6a
+ENV CADDY_L4_VERSION=v0.1.4
 ENV CADDY_DESEC_DNS_VERSION=v1.1.0
 
 WORKDIR /usr/bin
