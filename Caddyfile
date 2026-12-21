@@ -6,12 +6,15 @@
     }
 
     servers {
-        protocols h1 h2 h2c
+        protocols h1 h2 h2c h3
         trusted_proxies placeholder
         listener_wrappers {
             # proxy-protocol-placeholder
             # layer4-placeholder
             # tls-placeholder
+        }
+        packet_conn_wrappers {
+            # layer4-udp-placeholder
         }
     }
 
