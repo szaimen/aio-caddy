@@ -316,7 +316,7 @@ CADDY
 fi
 
 if [ -n "$(dig A +short nextcloud-aio-talk)" ] && ! grep -q nextcloud-aio-talk /Caddyfile; then
-    cat << CADDY > /tmp/turn.config
+    cat << CADDY > /tmp/turn-tcp.config
             layer4 {
                 @turn not tls
                 route @turn {
@@ -325,7 +325,24 @@ if [ -n "$(dig A +short nextcloud-aio-talk)" ] && ! grep -q nextcloud-aio-talk /
                 route
             }
 CADDY
-    CADDYFILE="$(sed "/layer4-placeholder/r /tmp/turn.config" /Caddyfile)"
+    CADDYFILE="$(sed "/layer4-placeholder/r /tmp/turn-tcp.config" /Caddyfile)"
+    echo "$CADDYFILE" > /Caddyfile
+
+    # UDP: there is no STUN/TURN matcher, so match everything that is not
+    # QUIC and proxy it to the TURN server. QUIC flows match no route and are
+    # released to the fallback connection, i.e. to the HTTP/3 server, so h3
+    # keeps working on udp/443. Do NOT add a trailing empty `route` here: a
+    # matched empty route would mark the flow as routed and QUIC would never
+    # reach the fallback.
+    cat << CADDY > /tmp/turn-udp.config
+            layer4 {
+                @turn not quic
+                route @turn {
+                        proxy udp/nextcloud-aio-talk:443
+                    }
+            }
+CADDY
+    CADDYFILE="$(sed "/layer4-udp-placeholder/r /tmp/turn-udp.config" /Caddyfile)"
     echo "$CADDYFILE" > /Caddyfile
 
     if grep -q "tls-placeholder" /Caddyfile; then
